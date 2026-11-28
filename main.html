@@ -37,6 +37,9 @@
   const stopButton = document.querySelector('#stop');
 
   //Your code goes here
+  const textArea = document.querySelector('[name="text"]');
+  msg.text = textArea.value;
+
   function populateVoices() {
     voices = speechSynthesis.getVoices();
 
@@ -58,9 +61,12 @@
   function toggle(startOver = true) {
     speechSynthesis.cancel();
     if (startOver) {
-      const textValue = document.querySelector('[name="text"]').value.trim();
-      if (!textValue) return;
-      msg.text = textValue;
+      const currentText = textArea.value.trim();
+      if (!currentText) {
+        msg.text = '';
+        return;
+      }
+      msg.text = currentText;
       speechSynthesis.speak(msg);
     }
   }
@@ -80,10 +86,11 @@
     option.addEventListener('change', setOption);
     option.addEventListener('input', setOption);
   });
-  speakButton.addEventListener('click', () => toggle(true));
+  speakButton.addEventListener('click', toggle);
   stopButton.addEventListener('click', () => toggle(false));
 
   populateVoices();
 </script>
+
 </body>
 </html>
