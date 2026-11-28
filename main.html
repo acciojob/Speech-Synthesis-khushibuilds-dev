@@ -37,48 +37,53 @@
   const stopButton = document.querySelector('#stop');
 
   //Your code goes here
+  function populateVoices() {
+    voices = speechSynthesis.getVoices();
 
-	function populateVoices() {
-      voices = speechSynthesis.getVoices();
-
-      if (voices.length === 0) {
-        voicesDropdown.innerHTML = '<option value="">No voices available</option>';
-        return;
-      }
-
-      voicesDropdown.innerHTML = voices
-        .map(voice => `<option value="${voice.name}">${voice.name} (${voice.lang})</option>`)
-        .join('');
+    if (voices.length === 0) {
+      voicesDropdown.innerHTML = '<option value="">No voices available</option>';
+      return;
     }
 
-    function setVoice() {
-      msg.voice = voices.find(voice => voice.name === this.value);
-      toggle();
-    }
+    voicesDropdown.innerHTML = voices
+      .map(voice => `<option value="${voice.name}">${voice.name} (${voice.lang})</option>`)
+      .join('');
+  }
 
-    function toggle(startOver = true) {
-      speechSynthesis.cancel();
-      if (startOver) {
-        const textValue = document.querySelector('[name="text"]').value.trim();
-        if (!textValue) return; // Empty text check
-        msg.text = textValue;
-        speechSynthesis.speak(msg);
-      }
-    }
+  function setVoice() {
+    msg.voice = voices.find(voice => voice.name === this.value);
+    toggle();
+  }
 
-    function setOption() {
+  function toggle(startOver = true) {
+    speechSynthesis.cancel();
+    if (startOver) {
+      const textValue = document.querySelector('[name="text"]').value.trim();
+      if (!textValue) return;
+      msg.text = textValue;
+      speechSynthesis.speak(msg);
+    }
+  }
+
+  function setOption() {
+    if (this.name === 'rate' || this.name === 'pitch') {
+      msg[this.name] = parseFloat(this.value);
+    } else {
       msg[this.name] = this.value;
-      toggle();
     }
+    toggle();
+  }
 
-    speechSynthesis.addEventListener('voiceschanged', populateVoices);
-    voicesDropdown.addEventListener('change', setVoice);
-    options.forEach(option => option.addEventListener('change', setOption));
-    speakButton.addEventListener('click', () => toggle(true));
-    stopButton.addEventListener('click', () => toggle(false));
+  speechSynthesis.addEventListener('voiceschanged', populateVoices);
+  voicesDropdown.addEventListener('change', setVoice);
+  options.forEach(option => {
+    option.addEventListener('change', setOption);
+    option.addEventListener('input', setOption);
+  });
+  speakButton.addEventListener('click', () => toggle(true));
+  stopButton.addEventListener('click', () => toggle(false));
 
-    populateVoices();
+  populateVoices();
 </script>
-
 </body>
 </html>
